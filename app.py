@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""webOS Brew apps JSON - genera y sirve un apps.json actualizado.
+"""webOS Brew apps JSON - generates and serves an up-to-date apps.json.
 
-- Lee packages/*.yml de https://github.com/webosbrew/apps-repo (rama main).
-- Descarga en vivo el manifest de cada paquete (manifestUrl).
-- Escribe /data/apps.json con el formato {paging, packages[...]} (orden por id).
-- Repite cada CHECK_INTERVAL_MINUTES; solo reescribe si algo cambió.
-- Sirve por HTTP en el puerto PORT (80 por defecto):
+- Reads packages/*.yml from https://github.com/webosbrew/apps-repo (main branch).
+- Fetches each package's live manifest (manifestUrl).
+- Writes /data/apps.json in the {paging, packages[...]} format (sorted by id).
+- Repeats every CHECK_INTERVAL_MINUTES; only rewrites the file when something changed.
+- Serves over HTTP on PORT (80 by default):
     /            -> apps.json
     /apps.json   -> apps.json
-    /failed.json -> paquetes cuyo manifest no se pudo descargar
-    /status.json -> estado de la última comprobación
-    /refresh     -> fuerza una regeneración
+    /failed.json -> packages whose manifest could not be fetched
+    /status.json -> state of the last check
+    /refresh     -> triggers a check now
 
-Variables de entorno:
+Environment variables:
   PORT (80), CHECK_INTERVAL_MINUTES (60), DATA_DIR (/data),
-  REPO_TARBALL (tarball de la rama main), WORKERS (8), HTTP_TIMEOUT (60),
-  KEEP_FAILED (true: si un manifest falla, conserva la última versión buena conocida).
+  REPO_TARBALL (tarball of the main branch), WORKERS (8), HTTP_TIMEOUT (60),
+  KEEP_FAILED (true: if a manifest fails, keep the last known good version),
+  LOG_LEVEL (INFO).
 """
 import io
 import json
@@ -57,7 +58,7 @@ def http_get(url, timeout=TIMEOUT):
 
 
 def load_packages(packages_dir=None):
-    """{id: contenido del yml}. Desde un directorio local o descargando el tarball del repo."""
+    """{id: yml content}. From a local directory, or by downloading the repo tarball."""
     pkgs = {}
     if packages_dir:
         for name in os.listdir(packages_dir):
@@ -77,7 +78,7 @@ def load_packages(packages_dir=None):
 def fetch_manifest(url):
     manifest = json.loads(http_get(url))
     if 'ipkUrl' in manifest:
-        # Igual que repogen: ipkUrl relativo se resuelve contra la URL del manifest.
+        # Same as repogen: a relative ipkUrl is resolved against the manifest URL.
         manifest['ipkUrl'] = urljoin(url, manifest['ipkUrl'])
     return manifest
 
@@ -94,7 +95,7 @@ def write_json(path, data):
     tmp = path + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=1, ensure_ascii=False)
-    os.replace(tmp, path)  # atómico: nunca se sirve un fichero a medias
+    os.replace(tmp, path)  # atomic: a half-written file is never served
 
 
 def build(pkgs, previous=None):
@@ -105,7 +106,7 @@ def build(pkgs, previous=None):
         url = (c or {}).get('manifestUrl')
         try:
             if not url:
-                raise ValueError('sin manifestUrl')
+                raise ValueError('no manifestUrl')
             return pid, c, fetch_manifest(url), None
         except Exception as e:  # noqa: BLE001
             return pid, c, None, f'{type(e).__name__}: {e}'
@@ -156,7 +157,7 @@ def run_once(packages_dir=None):
         previous = read_json(APPS, None)
         pkgs = load_packages(packages_dir)
         if not pkgs:
-            raise RuntimeError('el repo no devolvió paquetes')
+            raise RuntimeError('the repo returned no packages')
         data, failed = build(pkgs, previous)
         changes = diff(previous, data)
         changed = previous != data
@@ -167,13 +168,13 @@ def run_once(packages_dir=None):
         write_json(FAILED, failed)
         status.update({'ok': True, 'error': None, 'packages': data['paging']['itemsTotal'],
                        'failed': len(failed), 'changed': changed})
-        log.info('%d paquetes, %d fallidos, cambios=%s %s', data['paging']['itemsTotal'],
+        log.info('%d packages, %d failed, changed=%s %s', data['paging']['itemsTotal'],
                  len(failed), changed, json.dumps(changes, ensure_ascii=False) if changed else '')
         for f in failed:
-            log.warning('manifest fallido %s: %s', f['id'], f['error'])
+            log.warning('manifest failed %s: %s', f['id'], f['error'])
     except Exception as e:  # noqa: BLE001
         status.update({'ok': False, 'error': f'{type(e).__name__}: {e}'})
-        log.exception('fallo al regenerar; se mantiene el apps.json anterior')
+        log.exception('regeneration failed; keeping the previous apps.json')
     write_json(STATUS, status)
 
 
@@ -209,7 +210,7 @@ class Handler(BaseHTTPRequestHandler):
             with open(f, 'rb') as fh:
                 return self._send(200, fh.read())
         except OSError:
-            return self._send(503, b'{"error":"todavia generando, reintenta en unos segundos"}')
+            return self._send(503, b'{"error":"still generating, retry in a few seconds"}')
 
     do_HEAD = do_GET
 
@@ -222,14 +223,14 @@ def main():
                         format='%(asctime)s %(levelname)s %(message)s')
     os.makedirs(DATA_DIR, exist_ok=True)
     threading.Thread(target=scheduler, daemon=True).start()
-    log.info('Sirviendo en :%d, comprobando cada %d min', PORT, INTERVAL)
+    log.info('Serving on :%d, checking every %d min', PORT, INTERVAL)
     ThreadingHTTPServer(('0.0.0.0', PORT), Handler).serve_forever()
 
 
 if __name__ == '__main__':
     import sys
     if len(sys.argv) >= 2 and sys.argv[1] == 'once':
-        # Uso: python app.py once [directorio_packages]  -> genera una vez y sale
+        # Usage: python app.py once [packages_dir]  -> generate once and exit
         logging.basicConfig(level='INFO', format='%(asctime)s %(levelname)s %(message)s')
         os.makedirs(DATA_DIR, exist_ok=True)
         run_once(sys.argv[2] if len(sys.argv) > 2 else None)
