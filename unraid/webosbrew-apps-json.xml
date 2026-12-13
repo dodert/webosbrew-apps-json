@@ -8,7 +8,7 @@
   <Privileged>false</Privileged>
   <Support>https://github.com/dodert/webosbrew-apps-json/issues</Support>
   <Project>https://github.com/dodert/webosbrew-apps-json</Project>
-  <Overview>Generates and serves an up-to-date apps.json of the webOS Homebrew apps (webosbrew/apps-repo), with the latest version, ipkUrl and ipkHash of each app. It checks the repo and every app manifest on a schedule and regenerates the JSON when something changes. Endpoints: /apps.json, /status.json, /failed.json, /refresh.</Overview>
+  <Overview>Self-hosted backup of the webOS Homebrew app list (webosbrew/apps-repo), to run on your Unraid server or in your own container. It generates and serves an up-to-date apps.json with the latest version, ipkUrl and ipkHash of each app, checks the repo and every app manifest on a schedule and regenerates the JSON when something changes. Endpoints: /apps.json, /status.json, /failed.json, /refresh.</Overview>
   <Category>Tools: Network:Web</Category>
   <Icon>https://raw.githubusercontent.com/webosbrew/webos-homebrew-channel/main/assets/icon160.png</Icon>
   <DonateLink>https://ko-fi.com/dodert</DonateLink>
