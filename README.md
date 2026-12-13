@@ -1,47 +1,47 @@
 # webosbrew-apps-json
 
-Contenedor que genera y sirve un `apps.json` actualizado con las apps de
-[webosbrew/apps-repo](https://github.com/webosbrew/apps-repo).
+Container that generates and serves an up-to-date `apps.json` with the apps of
+[webosbrew/apps-repo](https://github.com/webosbrew/apps-repo) (webOS Homebrew).
 
-## Qué hace
-1. Descarga `packages/*.yml` de la rama `main` del repo.
-2. Descarga en vivo el manifest de cada app (`manifestUrl`) → `version`, `ipkUrl`, `ipkHash`...
-3. Escribe `/data/apps.json` con el formato `{paging, packages}` (orden por id).
-4. Repite cada `CHECK_INTERVAL_MINUTES` (60). Solo reescribe si cambió algo; en `status.json` deja qué apps se añadieron, quitaron o subieron de versión.
+## What it does
+1. Downloads `packages/*.yml` from the repo's `main` branch.
+2. Fetches each app's live manifest (`manifestUrl`) → `version`, `ipkUrl`, `ipkHash`...
+3. Writes `/data/apps.json` in the `{paging, packages}` format (sorted by id).
+4. Repeats every `CHECK_INTERVAL_MINUTES` (60). It only rewrites the file when something changed;
+   `status.json` records which apps were added, removed or got a new version.
 
-Si el repo no responde, se mantiene el JSON anterior. Si falla el manifest de una app, con
-`KEEP_FAILED=true` se conserva su última versión conocida (se lista en `failed.json`).
+If the repo can't be reached, the previous JSON keeps being served. If an app's manifest fails,
+`KEEP_FAILED=true` keeps its last known version (the app is listed in `failed.json`).
 
-`org.xbmc.kodi` no se incluye: en el repo está definido como script `.py`, no como `.yml` con manifestUrl.
+`org.xbmc.kodi` is not included: the repo defines it as a `.py` script, not a `.yml` with a manifestUrl.
 
-## Endpoints (puerto 80 en el contenedor, 8087 en el host)
-| Ruta | Contenido |
+## Endpoints (port 80 in the container, 8087 on the host)
+| Path | Content |
 |---|---|
-| `/` y `/apps.json` | el JSON |
-| `/status.json` | última comprobación, último cambio, errores |
-| `/failed.json` | apps cuyo manifest falló |
-| `/refresh` | fuerza una comprobación ahora |
+| `/` and `/apps.json` | the JSON |
+| `/status.json` | last check, last change, errors |
+| `/failed.json` | apps whose manifest failed |
+| `/refresh` | runs a check now |
 
-## Variables
+## Environment variables
 `PORT` (80), `CHECK_INTERVAL_MINUTES` (60), `DATA_DIR` (/data), `KEEP_FAILED` (true),
 `WORKERS` (8), `HTTP_TIMEOUT` (60), `LOG_LEVEL` (INFO), `REPO_TARBALL`.
 
-## Publicar la imagen (GHCR)
-1. Crea un repo en GitHub `webosbrew-apps-json` y sube esta carpeta (incluida `.github/workflows/docker.yml`).
-2. Al hacer push a `main`, GitHub Actions construye `ghcr.io/<usuario>/webosbrew-apps-json:latest` (amd64 + arm64).
-3. En GitHub → Packages → webosbrew-apps-json → Package settings → cambia la visibilidad a **Public**
-   (si no, Unraid necesita login en ghcr.io).
+## Image
+Every push to `main` builds `ghcr.io/dodert/webosbrew-apps-json:latest` (amd64 + arm64)
+with GitHub Actions (`.github/workflows/docker.yml`).
 
 ## Unraid
-Plantilla en [dodert/unraid-templates](https://github.com/dodert/unraid-templates) (copia en `unraid/`). En el terminal de Unraid:
+The template is in [dodert/unraid-templates](https://github.com/dodert/unraid-templates) (copy in `unraid/`).
+In the Unraid terminal:
 ```
 mkdir -p /boot/config/plugins/dockerMan/templates-user && curl -fsSL https://raw.githubusercontent.com/dodert/unraid-templates/main/webosbrew-apps-json.xml -o /boot/config/plugins/dockerMan/templates-user/my-webosbrew-apps-json.xml
 ```
-Después Docker → Add Container → webosbrew-apps-json. URL: `http://IP-DE-UNRAID:8087/apps.json`
+Then Docker → Add Container → Template → User templates → webosbrew-apps-json.
+URL: `http://UNRAID-IP:8087/apps.json`
 
-## Sin Unraid
+## Without Unraid
 ```
-docker build -t webosbrew-apps-json .
-docker run -d --name webosbrew-apps-json -p 8087:80 -v $PWD/data:/data webosbrew-apps-json
+docker run -d --name webosbrew-apps-json -p 8087:80 -v $PWD/data:/data ghcr.io/dodert/webosbrew-apps-json:latest
 ```
-Prueba sin Docker: `DATA_DIR=./data python3 app.py once` (genera una vez y sale).
+Without Docker: `DATA_DIR=./data python3 app.py once` (generates once and exits).
