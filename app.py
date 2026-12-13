@@ -129,7 +129,10 @@ def build(pkgs, previous=None):
             'title': c.get('title', ''),
             'iconUri': c.get('iconUri', ''),
             'manifestUrl': c.get('manifestUrl', ''),
-            'shortDescription': c.get('shortDescription') or '',
+            # Same as repogen (apidata.py): the package's shortDescription, else the manifest's
+            # appDescription. The Homebrew Channel shows this field in the app details
+            # (frontend/views/DetailsPanel.js) when there is no fullDescriptionUrl.
+            'shortDescription': c.get('shortDescription') or (manifest or {}).get('appDescription') or '',
             'category': c.get('category', ''),
             'pool': str(c.get('pool', 'main')).strip(),
             'manifest': manifest,
