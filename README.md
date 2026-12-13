@@ -33,10 +33,11 @@ Si el repo no responde, se mantiene el JSON anterior. Si falla el manifest de un
    (si no, Unraid necesita login en ghcr.io).
 
 ## Unraid
-Copia `webosbrew-apps-json.xml` a `/boot/config/plugins/dockerMan/templates-user/` y en
-Docker → Add Container elige la plantilla. Ajusta `<Repository>` si tu usuario de GitHub no es `dodert`.
-
-URL resultante: `http://IP-DE-UNRAID:8087/apps.json`
+Plantilla en [dodert/unraid-templates](https://github.com/dodert/unraid-templates) (copia en `unraid/`). En el terminal de Unraid:
+```
+mkdir -p /boot/config/plugins/dockerMan/templates-user && curl -fsSL https://raw.githubusercontent.com/dodert/unraid-templates/main/webosbrew-apps-json.xml -o /boot/config/plugins/dockerMan/templates-user/my-webosbrew-apps-json.xml
+```
+Después Docker → Add Container → webosbrew-apps-json. URL: `http://IP-DE-UNRAID:8087/apps.json`
 
 ## Sin Unraid
 ```

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>webosbrew-apps-json</Name>
+  <Repository>ghcr.io/dodert/webosbrew-apps-json:latest</Repository>
+  <Registry>https://github.com/dodert/webosbrew-apps-json/pkgs/container/webosbrew-apps-json</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/dodert/webosbrew-apps-json/issues</Support>
+  <Project>https://github.com/dodert/webosbrew-apps-json</Project>
+  <Overview>Generates and serves an up-to-date apps.json of the webOS Homebrew apps (webosbrew/apps-repo), with the latest version, ipkUrl and ipkHash of each app. It checks the repo and every app manifest on a schedule and regenerates the JSON when something changes. Endpoints: /apps.json, /status.json, /failed.json, /refresh.</Overview>
+  <Category>Tools: Network:Web</Category>
+  <Icon>https://raw.githubusercontent.com/webosbrew/webos-homebrew-channel/main/assets/icon160.png</Icon>
+  <DonateLink>https://ko-fi.com/dodert</DonateLink>
+  <DonateText>Support development on Ko-fi</DonateText>
+  <WebUI>http://[IP]:[PORT:80]/apps.json</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/dodert/unraid-templates/main/webosbrew-apps-json.xml</TemplateURL>
+  <Config Name="HTTP port" Target="80" Default="8087" Mode="tcp" Description="Host port where the JSON is served (the container listens on 80)" Type="Port" Display="always" Required="true" Mask="false">8087</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/webosbrew-apps-json" Mode="rw" Description="apps.json, status.json and failed.json" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/webosbrew-apps-json</Config>
+  <Config Name="Check interval (minutes)" Target="CHECK_INTERVAL_MINUTES" Default="60" Mode="" Description="How often to check for app updates" Type="Variable" Display="always" Required="false" Mask="false">60</Config>
+  <Config Name="Keep last version on failure" Target="KEEP_FAILED" Default="true" Mode="" Description="true = if an app manifest can't be fetched, keep its last known version instead of dropping the app" Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Log level" Target="LOG_LEVEL" Default="INFO" Mode="" Description="DEBUG, INFO or WARNING" Type="Variable" Display="advanced" Required="false" Mask="false">INFO</Config>
+</Container>
