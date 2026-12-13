@@ -14,7 +14,7 @@ This container puts both pools in a single `apps.json`.
 ## What it does
 1. Downloads `packages/*.yml` from the repo's `main` branch.
 2. Fetches each app's live manifest (`manifestUrl`) → `version`, `ipkUrl`, `ipkHash`...
-3. Writes `/data/apps.json` in the `{paging, packages}` format (sorted by id).
+3. Writes `/data/apps.json` in the `{paging, packages}` format (sorted by title, A-Z, like repo.webosbrew.org).
 4. Repeats every `CHECK_INTERVAL_MINUTES` (60). It only rewrites the file when something changed;
    `status.json` records which apps were added, removed or got a new version.
 
