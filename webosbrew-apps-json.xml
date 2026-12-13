@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>webosbrew-apps-json</Name>
+  <Repository>ghcr.io/dodert/webosbrew-apps-json:latest</Repository>
+  <Registry>https://github.com/dodert/webosbrew-apps-json/pkgs/container/webosbrew-apps-json</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/dodert/webosbrew-apps-json</Support>
+  <Project>https://github.com/webosbrew/apps-repo</Project>
+  <Overview>Genera y sirve un apps.json actualizado con las apps de webOS Homebrew (webosbrew/apps-repo). Comprueba el repo y los manifests de cada app cada X minutos y regenera el JSON si hay versiones nuevas. Endpoints: /apps.json, /status.json, /failed.json, /refresh.</Overview>
+  <Category>Tools:</Category>
+  <WebUI>http://[IP]:[PORT:80]/apps.json</WebUI>
+  <Icon>https://raw.githubusercontent.com/webosbrew/webos-homebrew-channel/main/assets/icon160.png</Icon>
+  <Config Name="Puerto HTTP" Target="80" Default="8087" Mode="tcp" Description="Puerto del host donde se publica el JSON (el contenedor escucha en el 80)." Type="Port" Display="always" Required="true" Mask="false">8087</Config>
+  <Config Name="Datos" Target="/data" Default="/mnt/user/appdata/webosbrew-apps-json" Mode="rw" Description="Donde se guardan apps.json, status.json y failed.json." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/webosbrew-apps-json</Config>
+  <Config Name="Intervalo (minutos)" Target="CHECK_INTERVAL_MINUTES" Default="60" Mode="" Description="Cada cuántos minutos comprueba actualizaciones." Type="Variable" Display="always" Required="false" Mask="false">60</Config>
+  <Config Name="Conservar última versión si falla un manifest" Target="KEEP_FAILED" Default="true" Mode="" Description="true: si el manifest de una app no responde, se mantiene su última versión conocida en vez de quitarla." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Log level" Target="LOG_LEVEL" Default="INFO" Mode="" Description="DEBUG, INFO, WARNING" Type="Variable" Display="advanced" Required="false" Mask="false">INFO</Config>
+</Container>
