@@ -6,6 +6,11 @@ Container that generates and serves an up-to-date `apps.json` with the apps of
 Its purpose is to keep a self-hosted backup of the official webOS Homebrew app list on your
 Unraid server or in your own container, so you still have it if the original is unavailable.
 
+Original: [repo.webosbrew.org](https://repo.webosbrew.org/), whose JSON is
+[`https://repo.webosbrew.org/api/apps.json`](https://repo.webosbrew.org/api/apps.json)
+(non-free apps: [`/api/non-free/apps.json`](https://repo.webosbrew.org/api/non-free/apps.json)).
+This container puts both pools in a single `apps.json`.
+
 ## What it does
 1. Downloads `packages/*.yml` from the repo's `main` branch.
 2. Fetches each app's live manifest (`manifestUrl`) → `version`, `ipkUrl`, `ipkHash`...
