@@ -3,7 +3,7 @@
 
 - Reads packages/*.yml from https://github.com/webosbrew/apps-repo (main branch).
 - Fetches each package's live manifest (manifestUrl).
-- Writes /data/apps.json in the {paging, packages[...]} format (sorted by id).
+- Writes /data/apps.json in the {paging, packages[...]} format (sorted by title, A-Z).
 - Repeats every CHECK_INTERVAL_MINUTES; only rewrites the file when something changed.
 - Serves over HTTP on PORT (80 by default):
     /            -> apps.json
@@ -137,6 +137,8 @@ def build(pkgs, previous=None):
             'pool': str(c.get('pool', 'main')).strip(),
             'manifest': manifest,
         })
+    # Same order as repo.webosbrew.org: by title, case-insensitive (A-Z); id breaks ties.
+    packages.sort(key=lambda p: (str(p['title']).casefold(), p['id']))
     n = len(packages)
     return {'paging': {'page': 1, 'count': n, 'maxPage': 1, 'itemsTotal': n},
             'packages': packages}, failed
